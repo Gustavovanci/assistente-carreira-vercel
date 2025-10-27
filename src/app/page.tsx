@@ -14,7 +14,6 @@ import {
 import { ArrowLeft, ArrowRight, Check, Brain, Target, BarChart2, ListChecks, Wind, Zap, Gauge, Feather, Anchor } from 'lucide-react';
 
 // --- Importações REAIS dos componentes shadcn/ui ---
-// (Instalados no Passo 2)
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,7 +32,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"; // Select foi atualizado
+} from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -117,6 +116,7 @@ export default function Home() {
       case 'habilidades':
         return <StepHabilidades habilidades={userData.habilidades} onChange={handleChange} onNext={() => setStep('plano')} onBack={() => setStep('objetivo')} />;
       case 'plano':
+        // A função 'removerAcao' é passada como a prop 'onRemoveAcao'
         return <StepPlanoAcao plano={userData.planoAcao} sugestoes={analise.sugestoesAcao} onAddAcao={adicionarAcao} onRemoveAcao={removerAcao} onNext={() => setStep('dashboard')} onBack={() => setStep('habilidades')} />;
       case 'dashboard':
         return <StepDashboard nome={userData.nome} objetivo={userData.objetivo.titulo} analise={analise} plano={userData.planoAcao} onBack={() => setStep('plano')} onReset={() => { setUserData(estadoInicial); setStep('inicio'); }} />;
@@ -378,7 +378,8 @@ function StepPlanoAcao({ plano, sugestoes, onAddAcao, onRemoveAcao, onNext, onBa
                   <span className="font-semibold text-blue-700">{acao.what}</span>
                   <span className="text-sm text-gray-600 block md:inline md:ml-2">(Impacto: {acao.impacto}, Esforço: {acao.esforco})</span>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => removerAcao(index)}>&times;</Button>
+                {/* --- ESTA É A LINHA CORRIGIDA --- */}
+                <Button variant="ghost" size="sm" onClick={() => onRemoveAcao(index)}>&times;</Button>
               </li>
             ))
           )}
@@ -438,7 +439,6 @@ function StepDashboard({ nome, objetivo, analise, plano, onBack, onReset }: { no
               <XAxis type="number" dataKey="x" name="Esforço" domain={[0, 6]} ticks={[1, 2, 3, 4, 5]} label={{ value: "Esforço (Baixo → Alto)", position: 'insideBottom', offset: -10 }} />
               <YAxis type="number" dataKey="y" name="Impacto" domain={[0, 6]} ticks={[1, 2, 3, 4, 5]} label={{ value: "Impacto (Baixo → Alto)", angle: -90, position: 'insideLeft', offset: -10 }} />
               <ZAxis dataKey="z" name="Ação" />
-              {/* --- ESTA É A LINHA CORRIGIDA --- */}
               <Tooltip 
                 cursor={{ strokeDasharray: '3 3' }} 
                 formatter={(value: any, name: string) => (name === 'Ação' ? value : undefined)} 
